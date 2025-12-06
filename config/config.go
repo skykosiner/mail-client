@@ -3,6 +3,7 @@ package config
 import (
 	"encoding/json"
 	"os"
+	"path"
 )
 
 type Config struct {
@@ -10,7 +11,7 @@ type Config struct {
 	SMTPAddress string `json:"smtp_address"`
 	Username    string `json:"username"`
 	Password    string `json:"password"`
-	Port        int    `json:"port"`
+	ImapPort    string `json:"imap_port"`
 }
 
 func NewConfig() (Config, error) {
@@ -21,7 +22,7 @@ func NewConfig() (Config, error) {
 		return config, err
 	}
 
-	bytes, err := os.ReadFile(configDir)
+	bytes, err := os.ReadFile(path.Join(configDir, "mail", "mail.json"))
 	if err != nil {
 		return config, err
 	}
