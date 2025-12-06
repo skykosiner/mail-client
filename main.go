@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"log/slog"
+	"sort"
 	"sync"
 
 	"github.com/emersion/go-imap/v2"
@@ -68,7 +69,11 @@ func main() {
 		emails = append(emails, item)
 	}
 
+	sort.Slice(emails, func(i, j int) bool {
+		return emails[i].Date.Before(emails[j].Date)
+	})
+
 	for _, email := range emails {
-		fmt.Println(*&email.Subject)
+		fmt.Println(email.Subject, email.Date)
 	}
 }
