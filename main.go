@@ -20,7 +20,6 @@ func GetSubject(i im.IMAP, j int, ch chan *imap.Envelope) {
 		return
 	}
 	ch <- messages[0].Envelope
-	// slog.Info("subject of first message in INBOX", "subject", messages[0].Envelope.Subject)
 }
 
 func main() {
