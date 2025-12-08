@@ -1,14 +1,17 @@
 package main
 
 import (
-	"fmt"
 	"log/slog"
+	"slices"
 	"sort"
 	"sync"
 
+	"github.com/charmbracelet/bubbles/list"
+	tea "github.com/charmbracelet/bubbletea"
 	"github.com/emersion/go-imap/v2"
 	"github.com/skykosiner/mail-client/config"
 	im "github.com/skykosiner/mail-client/imap"
+	"github.com/skykosiner/mail-client/tui"
 )
 
 func GetSubject(i im.IMAP, j int, ch chan *imap.Envelope) {
@@ -51,12 +54,14 @@ func main() {
 
 	var wg sync.WaitGroup
 
-	ch := make(chan *imap.Envelope, 1024)
+	ch := make(chan *imap.Envelope, inboxMsgs)
 	for j := 1; j < int(inboxMsgs); j++ {
 		// TODO: look at SetSeq for a range??
-		wg.Go(func() {
+		wg.Add(1)
+		go func(j int) {
+			defer wg.Done()
 			GetSubject(i, j, ch)
-		})
+		}(j)
 	}
 
 	wg.Wait()
@@ -72,7 +77,22 @@ func main() {
 		return emails[i].Date.Before(emails[j].Date)
 	})
 
+	var items []list.Item
 	for _, email := range emails {
-		fmt.Println(email.Subject, email.Date)
+		items = append(items, tui.NewItem(email.Subject, email.Date.String()))
+	}
+
+	slices.Reverse(items)
+
+	m := tui.Model{
+		List: list.New(items, list.NewDefaultDelegate(), 0, 0),
+	}
+
+	m.List.Title = "Inbox"
+
+	p := tea.NewProgram(m, tea.WithAltScreen())
+	if _, err := p.Run(); err != nil {
+		slog.Error("Error running TUI", "error", err)
+		return
 	}
 }
