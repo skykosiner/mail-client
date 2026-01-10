@@ -6,6 +6,7 @@ import (
 	"path"
 )
 
+// TODO: THE PASSWORD SHOULD NOT BE STORED IN A PLAINTEXT JSON FORMAT IN THE FINAL THING
 type Config struct {
 	ImapAddress string `json:"imap_address"`
 	SMTPAddress string `json:"smtp_address"`
